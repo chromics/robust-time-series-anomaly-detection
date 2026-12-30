@@ -1,0 +1,222 @@
+model:
+  name: "XGBoost" # XGBoost, CNN_LSTM, CNN_LSTM_raw
+preprocess_preset: "diff1" # raw, light, heavy, diff1, diff2, raw_winorm
+run_name: "XGBoost_diff1"
+
+train_ratio: 0.95
+
+data_dir: "data"
+train_file: "data/train.csv"
+test_simple_file: "data/test_simple.csv"
+test_complex_file: "data/test_complex.csv"
+checkpoint_dir: "checkpoints"
+submission_dir: "submissions"
+results_dir: "results"
+
+window_size: 50
+stride: 1
+# val_ratio: 0.12
+
+preprocess:
+  handle_nans: "forward_fill"
+  scaler: "standard"
+  add_features: false
+  clip_outliers: true
+  clip_lower_pct: 1
+  clip_upper_pct: 99
+  difference_order: 0
+  log_transform: false
+  feature_params:
+    rolling_windows: [10]
+    use_ema: false
+    ema_spans: [5, 10, 20]
+    use_diff: false
+    diff_lags: [1]
+    use_zscore: false
+    zscore_windows: [10, 20]
+    use_noise_features: false
+    noise_windows: [10, 20]
+    use_cross_features: false
+    cross_top_k: 5
+
+training:
+  batch_size: 64
+  epochs: 100
+  lr: 0.001
+  weight_decay: 0.001
+  early_stop_patience: 10
+  grad_clip_norm: 1.0
+  loss: "WeightedBCE"
+  pos_weight: null
+  focal_gamma: 2.0
+  scheduler: "plateau"
+  seed: 42
+  noise_std: 0.0
+
+evaluation:
+  threshold_method: "f1"
+  precision_target: 0.5
+  beta_f1: 1.0
+
+run_ablation: false
+
+model_presets:
+  CNN_LSTM:
+    model:
+      hidden_dim: 64
+      num_layers: 2
+      dropout: 0.3
+      cnn_channels: [32, 64]
+      kernel_size: 3
+    training:
+      batch_size: 512
+      epochs: 50
+      lr: 0.0003
+      loss: "FocalLoss"
+      early_stop_patience: 5
+      noise_std: 0.02
+
+  CNN_LSTM_raw:
+    model:
+      hidden_dim: 64
+      num_layers: 2
+      dropout: 0.3
+      cnn_channels: [32, 64]
+      kernel_size: 3
+    training:
+      batch_size: 512
+      epochs: 100
+      lr: 0.0002
+      loss: "FocalLoss"
+      early_stop_patience: 10
+      noise_std: 0.02
+
+  XGBoost:
+    model: {}
+    training:
+      batch_size: 64
+      epochs: 100
+      lr: 0.001
+      loss: "WeightedBCE"
+      early_stop_patience: 10
+    xgboost:
+      tree_method: "hist"
+      max_depth: 3
+      learning_rate: 0.05
+      subsample: 0.5
+      colsample_bytree: 0.3
+      reg_lambda: 2.0
+      reg_alpha: 1.0
+      min_child_weight: 30
+      num_boost_round: 1000
+      early_stopping_rounds: 50
+      verbose_eval: 20
+
+preprocess_presets:
+  raw:
+    preprocess:
+      add_features: false
+      difference_order: 0
+      window_norm: false
+      feature_params:
+        rolling_windows: [10]
+        use_ema: false
+        ema_spans: [5, 10, 20]
+        use_diff: false
+        diff_lags: [1]
+        use_zscore: false
+        zscore_windows: [10, 20]
+        use_noise_features: false
+        noise_windows: [10, 20]
+        use_cross_features: false
+        cross_top_k: 5
+
+  raw_winorm:
+    preprocess:
+      add_features: false
+      difference_order: 0
+      window_norm: true
+      feature_params:
+        rolling_windows: [10]
+        use_ema: false
+        ema_spans: [5, 10, 20]
+        use_diff: false
+        diff_lags: [1]
+        use_zscore: false
+        zscore_windows: [10, 20]
+        use_noise_features: false
+        noise_windows: [10, 20]
+        use_cross_features: false
+        cross_top_k: 5
+
+  diff1:
+    preprocess:
+      add_features: false
+      difference_order: 1
+      feature_params:
+        rolling_windows: [10]
+        use_ema: false
+        ema_spans: [5, 10, 20]
+        use_diff: false
+        diff_lags: [1]
+        use_zscore: false
+        zscore_windows: [10, 20]
+        use_noise_features: false
+        noise_windows: [10, 20]
+        use_cross_features: false
+        cross_top_k: 5
+
+  diff2:
+    preprocess:
+      add_features: false
+      difference_order: 2
+      feature_params:
+        rolling_windows: [10]
+        use_ema: false
+        ema_spans: [5, 10, 20]
+        use_diff: false
+        diff_lags: [1]
+        use_zscore: false
+        zscore_windows: [10, 20]
+        use_noise_features: false
+        noise_windows: [10, 20]
+        use_cross_features: false
+        cross_top_k: 5
+
+  light:
+    preprocess:
+      add_features: true
+      clip_outliers: true
+      clip_lower_pct: 1
+      clip_upper_pct: 99
+      feature_params:
+        rolling_windows: [10]
+        use_ema: false
+        ema_spans: [5, 10, 20]
+        use_diff: true
+        diff_lags: [1]
+        use_zscore: false
+        zscore_windows: [10, 20]
+        use_noise_features: false
+        noise_windows: [10, 20]
+        use_cross_features: false
+        cross_top_k: 5
+
+  heavy:
+    preprocess:
+      add_features: true
+      clip_outliers: true
+      clip_lower_pct: 1
+      clip_upper_pct: 99
+      feature_params:
+        rolling_windows: [10, 20]
+        use_ema: true
+        ema_spans: [10]
+        use_diff: true
+        diff_lags: [1, 2]
+        use_zscore: true
+        zscore_windows: [10, 20]
+        use_noise_features: true
+        noise_windows: [10, 20]
+        use_cross_features: false
+        cross_top_k: 5

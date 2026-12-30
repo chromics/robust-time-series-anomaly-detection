@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+data/
+checkpoints/
+results/
+submissions/
+pretrained_weights/
+*.pt
+*.pth
+*.pkl
+*.log
+output_vis.jpg
+tools/coco_results*.json
