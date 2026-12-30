@@ -4,18 +4,18 @@ Can a detector trained on one operating range recognize failures when the baseli
 
 ## What changed when the sensors drifted?
 
-On the first test sequence, the correlation between train and test feature standard deviations was ?0.83. After replacing each reading with its change from the previous timestep, that correlation rose to +0.88. This motivated a second set of experiments using first differences.
+On the first test sequence, the correlation between train and test feature standard deviations was −0.83. After replacing each reading with its change from the previous timestep, that correlation rose to +0.88. This motivated a second set of experiments using first differences.
 
 | Model | Training prefix | Raw validation AP | First-difference validation AP |
 | --- | ---: | ---: | ---: |
 | XGBoost | 95% | **0.9957** | 0.9922 |
-| CNN?LSTM | 93% | 0.9235 | **0.9493** |
+| CNN–LSTM | 93% | 0.9235 | **0.9493** |
 
 AP is average precision computed from validation scores using scikit-learn. Compare preprocessing choices within each row. The models used different chronological cutoffs because all positive labels occurred late in the sequence. The test sequences were unlabeled, so these experiments cannot establish a test improvement.
 
 ## Run the demo
 
-Use Python 3.10?3.12 in a fresh virtual environment. From the repository root, run
+Use Python 3.10–3.12 in a fresh virtual environment. From the repository root, run
 
 ```bash
 python -m pip install -r requirements.txt
@@ -44,8 +44,8 @@ This uses the full training settings in [config.yaml](config.yaml). Each run wri
 ## How a timestamp gets flagged
 
 1. [Preprocessing](preprocess.py) splits the timeline before fitting the scaler and constructing overlapping windows. Each window ends at the timestamp being classified.
-2. [Training](train.py) flattens windows for XGBoost and preserves their temporal order for the [CNN?LSTM](models.py). The neural network combines two 1D convolutions, a two-layer LSTM and focal loss.
+2. [Training](train.py) flattens windows for XGBoost and preserves their temporal order for the [CNN–LSTM](models.py). The neural network combines two 1D convolutions, a two-layer LSTM and focal loss.
 3. [Prediction](predict.py) selects an operating threshold from validation F1 for each model.
-4. [The ensemble](ensemble.py) keeps XGBoost positives and adds CNN?LSTM positives belonging to runs of at least six timestamps. A three-point median filter removes isolated spikes and fills single-point gaps.
+4. [The ensemble](ensemble.py) keeps XGBoost positives and adds CNN–LSTM positives belonging to runs of at least six timestamps. A three-point median filter removes isolated spikes and fills single-point gaps.
 
 The run-length rule assumes anomalies persist. It can miss short events and uses neighboring predictions, so the final output is for offline analysis.
