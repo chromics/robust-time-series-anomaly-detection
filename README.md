@@ -2,6 +2,8 @@
 
 Can a detector trained on one operating range recognize failures when the baseline shifts? This project compares gradient-boosted trees and a convolutional recurrent network on **137,192 observations from 33 sensors**. Only 570 timestamps (0.42%) were labeled anomalous.
 
+[Read the final course report (PDF, 6 pages)](docs/course-report.pdf)
+
 ## What changed when the sensors drifted?
 
 On the first test sequence, the correlation between train and test feature standard deviations was −0.83. After replacing each reading with its change from the previous timestep, that correlation rose to +0.88. This motivated a second set of experiments using first differences.
